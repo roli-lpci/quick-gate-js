@@ -30,18 +30,10 @@ Developed by [Hermes Labs](https://hermes-labs.ai).
 
 ## Start here
 
-Install the published core:
-
-```bash
-python3 -m venv /tmp/kwik-gate-venv
-/tmp/kwik-gate-venv/bin/python -m pip install kwik-e-gate==0.4.0
-# Use the installed executable in the repository you want to check:
-cd /path/to/your/git-repository
-/tmp/kwik-gate-venv/bin/kwik-gate init
-# Review .hermes/gate.toml: choose the checks that matter and install the tools they use.
-/tmp/kwik-gate-venv/bin/kwik-gate run
-/tmp/kwik-gate-venv/bin/kwik-gate verify
-```
+Follow the [Kwik-E-Gate quickstart](https://github.com/hermes-labs-ai/kwik-e-gate#quickstart).
+It installs the published `kwik-e-gate==0.4.0` in a virtual environment, runs a
+disposable demo, then checks your own repository and helps you decide whether
+to pilot it. The commands below are a reference for the same installed tool.
 
 Existing Hermes Gate users can keep using `hermes-gate fast` and `hermes-gate full`
 from PyPI `hermes-gate`; choose one tool to manage a repository's `.hermes/gate.toml`.
@@ -177,7 +169,7 @@ pin its reviewed commit. The existing root Action keeps the standalone JS interf
   with:
     fetch-depth: 0
     persist-credentials: false
-- uses: hermes-labs-ai/kwik-e-gate/.github/actions/kwik-e-gate@5d6b486791a084bc312055e350983881dacbf512
+- uses: hermes-labs-ai/kwik-e-gate/.github/actions/kwik-e-gate@bf301fca6bca633617d896131005b060e7c6b0c8 # v0.4.0
   id: gate
   with:
     mode: full
@@ -188,10 +180,9 @@ pin its reviewed commit. The existing root Action keeps the standalone JS interf
     path: ${{ steps.gate.outputs.receipt-path }}
 ```
 
-The pinned commit is the accepted source import in the new repository. For the
-released source, pin the
-[v0.4.0 commit](https://github.com/hermes-labs-ai/kwik-e-gate/releases/tag/v0.4.0)
-`bf301fca6bca633617d896131005b060e7c6b0c8` instead. The core Action exposes `status` and `receipt-path`, including
+The example pins the
+[v0.4.0 release commit](https://github.com/hermes-labs-ai/kwik-e-gate/releases/tag/v0.4.0)
+`bf301fca6bca633617d896131005b060e7c6b0c8`. The core Action exposes `status` and `receipt-path`, including
 failing runs. For an ambiguous detached/merge checkout, supply its `base` input.
 Old JS Action users retain their original inputs/outputs; see the
 [standalone JS guide](docs/QUICK-GATE-JS.md).
