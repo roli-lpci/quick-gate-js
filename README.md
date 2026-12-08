@@ -3,10 +3,13 @@
 # Quick Gate JS
 
 > **Existing Quick Gate users:** This repository stays at its original URL.
-> Published `quick-gate` 0.3.2, historical tags and SHA pins, the root and nested
-> Actions, plugin installs, issues, and releases remain here. The active
+> Historical tags and SHA pins, the root and nested Actions, plugin installs,
+> issues, and releases remain here. The active
 > [Kwik-e-gate product source](https://github.com/hermes-labs-ai/kwik-e-gate)
-> is a new repository. Its 0.4.0 packages are not yet published.
+> is a new repository. Its 0.4.0 release was published on 2026-12-04: PyPI
+> [`kwik-e-gate` 0.4.0](https://pypi.org/project/kwik-e-gate/0.4.0/) (core) and npm
+> [`quick-gate` 0.4.0](https://www.npmjs.com/package/quick-gate/v/0.4.0) (optional
+> JS/TS adapter), both built from that repository.
 
 **Fast local checks for coding agents. PASS / FAIL. Don't forget the receipt.**
 
@@ -16,27 +19,30 @@ required. Python 3.11+ and Git; zero runtime Python dependencies.
 
 Developed by [Hermes Labs](https://hermes-labs.ai).
 
-> **Unreleased 0.4.0 consolidation.** Public PyPI `hermes-gate` is 0.1.7; npm
-> `quick-gate` is 0.3.2. Install this checkout to use the new commands. The distribution remains
-> `hermes-gate`; `hermes-gate` and `kwik-gate` use the same engine.
+> **0.4.0 shipped as `kwik-e-gate`.** The core is the standalone PyPI package
+> `kwik-e-gate` (commands `kwik-e-gate` and `kwik-gate`). PyPI `hermes-gate` remains a
+> separate product at 0.1.7; there is no `hermes-gate` 0.4.0 on PyPI. This checkout
+> predates the release: its `pyproject.toml` still builds a local `hermes-gate` 0.4.0
+> alias. Do not install it beside the published packages; see
+> [replacing the earlier alias](https://github.com/hermes-labs-ai/kwik-e-gate/blob/main/docs/MIGRATION.md#replace-the-earlier-kwik-040-alias-in-the-same-environment).
 
 ## Start here
 
-From this source checkout:
+Install the published core:
 
 ```bash
 python3 -m venv /tmp/kwik-gate-venv
-/tmp/kwik-gate-venv/bin/python -m pip install .
+/tmp/kwik-gate-venv/bin/python -m pip install kwik-e-gate==0.4.0
 # Use the installed executable in the repository you want to check:
 cd /path/to/your/git-repository
 /tmp/kwik-gate-venv/bin/kwik-gate init
-# Review .hermes/gate.toml: choose the checks that matter for this project.
+# Review .hermes/gate.toml: choose the checks that matter and install the tools they use.
 /tmp/kwik-gate-venv/bin/kwik-gate run
 /tmp/kwik-gate-venv/bin/kwik-gate verify
 ```
 
-After 0.4.0 is published, `pip install hermes-gate==0.4.0` provides both commands.
-Existing users can continue using `hermes-gate fast` and `hermes-gate full`.
+Existing Hermes Gate users can keep using `hermes-gate fast` and `hermes-gate full`
+from PyPI `hermes-gate`; choose one tool to manage a repository's `.hermes/gate.toml`.
 
 | Command | Result |
 | --- | --- |
@@ -179,8 +185,10 @@ pin its reviewed commit. The existing root Action keeps the standalone JS interf
     path: ${{ steps.gate.outputs.receipt-path }}
 ```
 
-The pinned commit is the accepted source import in the new repository; the 0.4.0
-packages remain unpublished. The core Action exposes `status` and `receipt-path`, including
+The pinned commit is the accepted source import in the new repository. For the
+released source, pin the
+[v0.4.0 commit](https://github.com/hermes-labs-ai/kwik-e-gate/releases/tag/v0.4.0)
+`bf301fca6bca633617d896131005b060e7c6b0c8` instead. The core Action exposes `status` and `receipt-path`, including
 failing runs. For an ambiguous detached/merge checkout, supply its `base` input.
 Old JS Action users retain their original inputs/outputs; see the
 [standalone JS guide](docs/QUICK-GATE-JS.md).
