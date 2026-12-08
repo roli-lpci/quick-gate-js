@@ -3,10 +3,15 @@
 # Quick Gate JS
 
 > **Existing Quick Gate users:** This repository stays at its original URL.
-> Published `quick-gate` 0.3.2, historical tags and SHA pins, the root and nested
-> Actions, plugin installs, issues, and releases remain here. The active
+> Historical tags and SHA pins, the root and nested Actions, plugin installs,
+> issues, and releases remain here. The active
 > [Kwik-e-gate product source](https://github.com/hermes-labs-ai/kwik-e-gate)
-> is a new repository. Its 0.4.0 packages are not yet published.
+> is a new repository. Its 0.4.0 release was published on 2026-12-04: PyPI
+> [`kwik-e-gate` 0.4.0](https://pypi.org/project/kwik-e-gate/0.4.0/) (core) and npm
+> [`quick-gate` 0.4.0](https://www.npmjs.com/package/quick-gate/v/0.4.0) (optional
+> JS/TS adapter), both built from that repository. npm `quick-gate` 0.4.0 changes
+> some defaults (deterministic repair, JS Action Node 24, all-skipped evaluation is
+> ERROR); see [Migration and release](https://github.com/hermes-labs-ai/kwik-e-gate/blob/main/docs/MIGRATION.md#existing-users) before upgrading from 0.3.2.
 
 **Fast local checks for coding agents. PASS / FAIL. Don't forget the receipt.**
 
@@ -16,27 +21,22 @@ required. Python 3.11+ and Git; zero runtime Python dependencies.
 
 Developed by [Hermes Labs](https://hermes-labs.ai).
 
-> **Unreleased 0.4.0 consolidation.** Public PyPI `hermes-gate` is 0.1.7; npm
-> `quick-gate` is 0.3.2. Install this checkout to use the new commands. The distribution remains
-> `hermes-gate`; `hermes-gate` and `kwik-gate` use the same engine.
+> **0.4.0 shipped as `kwik-e-gate`.** The core is the standalone PyPI package
+> `kwik-e-gate` (commands `kwik-e-gate` and `kwik-gate`). PyPI `hermes-gate` remains a
+> separate product at 0.1.7; there is no `hermes-gate` 0.4.0 on PyPI. This checkout
+> predates the release: its `pyproject.toml` still builds a local `hermes-gate` 0.4.0
+> alias. Do not install it beside the published packages; see
+> [replacing the earlier alias](https://github.com/hermes-labs-ai/kwik-e-gate/blob/main/docs/MIGRATION.md#replace-the-earlier-kwik-040-alias-in-the-same-environment).
 
 ## Start here
 
-From this source checkout:
+Follow the [Kwik-E-Gate quickstart](https://github.com/hermes-labs-ai/kwik-e-gate#quickstart).
+It installs the published `kwik-e-gate==0.4.0` in a virtual environment, runs a
+disposable demo, then checks your own repository and helps you decide whether
+to pilot it. The commands below are a reference for the same installed tool.
 
-```bash
-python3 -m venv /tmp/kwik-gate-venv
-/tmp/kwik-gate-venv/bin/python -m pip install .
-# Use the installed executable in the repository you want to check:
-cd /path/to/your/git-repository
-/tmp/kwik-gate-venv/bin/kwik-gate init
-# Review .hermes/gate.toml: choose the checks that matter for this project.
-/tmp/kwik-gate-venv/bin/kwik-gate run
-/tmp/kwik-gate-venv/bin/kwik-gate verify
-```
-
-After 0.4.0 is published, `pip install hermes-gate==0.4.0` provides both commands.
-Existing users can continue using `hermes-gate fast` and `hermes-gate full`.
+Existing Hermes Gate users can keep using `hermes-gate fast` and `hermes-gate full`
+from PyPI `hermes-gate`; choose one tool to manage a repository's `.hermes/gate.toml`.
 
 | Command | Result |
 | --- | --- |
@@ -141,7 +141,7 @@ existing [Quick Gate adapter](https://github.com/hermes-labs-ai/quick-gate-js):
 
 ```bash
 # Explicitly install the adapter in the target project's dependencies.
-npm install --save-dev quick-gate@0.3.2
+npm install --save-dev --save-exact quick-gate@0.4.0
 kwik-gate init --adapter quick-gate
 ```
 
@@ -155,8 +155,9 @@ use its standalone CLI/API without installing Python.
 ## CI and coding agents
 
 Generated CI runs the same `kwik-gate run --mode full` command and preserves the
-receipt as an artifact even when checks fail. Fresh workflows require the matching
-CLI version to be published. The copied runner remains a compatible check executor;
+receipt as an artifact even when checks fail. Generate CI with the published
+`kwik-e-gate` package, not this checkout's unpublished `hermes-gate` 0.4.0 alias.
+The copied runner remains a compatible check executor;
 it is not a second receipt authority.
 
 The consolidated core Action runs the source selected by its Git ref, with no PyPI
@@ -168,7 +169,7 @@ pin its reviewed commit. The existing root Action keeps the standalone JS interf
   with:
     fetch-depth: 0
     persist-credentials: false
-- uses: hermes-labs-ai/kwik-e-gate/.github/actions/kwik-e-gate@5d6b486791a084bc312055e350983881dacbf512
+- uses: hermes-labs-ai/kwik-e-gate/.github/actions/kwik-e-gate@bf301fca6bca633617d896131005b060e7c6b0c8 # v0.4.0
   id: gate
   with:
     mode: full
@@ -179,8 +180,11 @@ pin its reviewed commit. The existing root Action keeps the standalone JS interf
     path: ${{ steps.gate.outputs.receipt-path }}
 ```
 
-The pinned commit is the accepted source import in the new repository; the 0.4.0
-packages remain unpublished. The core Action exposes `status` and `receipt-path`, including
+The example pins the
+[v0.4.0 release commit](https://github.com/hermes-labs-ai/kwik-e-gate/releases/tag/v0.4.0)
+`bf301fca6bca633617d896131005b060e7c6b0c8`. Workflows generated by `kwik-e-gate init`
+0.4.0 pin an earlier pre-release commit, `216f371`; change it to this one to run the
+released source. The core Action exposes `status` and `receipt-path`, including
 failing runs. For an ambiguous detached/merge checkout, supply its `base` input.
 Old JS Action users retain their original inputs/outputs; see the
 [standalone JS guide](docs/QUICK-GATE-JS.md).
@@ -193,7 +197,9 @@ does not imply upstream adoption or approval.
 
 The repository's [Agent Skill](.agents/skills/hermes-gate/SKILL.md) works in
 compatible Agent Skills hosts. The self-contained [Claude/portable plugin](claude-plugin/)
-and `hermes-gate install-codex` retain their installed hook contracts. Hooks and
+retains its installed hook contract. Codex hooks for the published core come from
+`kwik-e-gate install-codex`; the `hermes-gate install-codex` hook identifiers belong to
+Hermes Gate ([earlier-candidate hooks](https://github.com/hermes-labs-ai/kwik-e-gate/blob/main/docs/MIGRATION.md#optional-codex-hooks-installed-from-the-earlier-candidate)). Hooks and
 legacy Git boundaries can require a separate review receipt: this advanced policy
 is independent of the deterministic run/verify workflow. Installing hooks is an
 explicit user choice; `run` does not install them.
