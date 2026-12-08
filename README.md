@@ -9,7 +9,9 @@
 > is a new repository. Its 0.4.0 release was published on 2026-12-04: PyPI
 > [`kwik-e-gate` 0.4.0](https://pypi.org/project/kwik-e-gate/0.4.0/) (core) and npm
 > [`quick-gate` 0.4.0](https://www.npmjs.com/package/quick-gate/v/0.4.0) (optional
-> JS/TS adapter), both built from that repository.
+> JS/TS adapter), both built from that repository. npm `quick-gate` 0.4.0 changes
+> some defaults (deterministic repair, JS Action Node 24, all-skipped evaluation is
+> ERROR); see [Migration and release](https://github.com/hermes-labs-ai/kwik-e-gate/blob/main/docs/MIGRATION.md#existing-users) before upgrading from 0.3.2.
 
 **Fast local checks for coding agents. PASS / FAIL. Don't forget the receipt.**
 
@@ -147,7 +149,7 @@ existing [Quick Gate adapter](https://github.com/hermes-labs-ai/quick-gate-js):
 
 ```bash
 # Explicitly install the adapter in the target project's dependencies.
-npm install --save-dev quick-gate@0.3.2
+npm install --save-dev --save-exact quick-gate@0.4.0
 kwik-gate init --adapter quick-gate
 ```
 
@@ -161,8 +163,9 @@ use its standalone CLI/API without installing Python.
 ## CI and coding agents
 
 Generated CI runs the same `kwik-gate run --mode full` command and preserves the
-receipt as an artifact even when checks fail. Fresh workflows require the matching
-CLI version to be published. The copied runner remains a compatible check executor;
+receipt as an artifact even when checks fail. Generate CI with the published
+`kwik-e-gate` package, not this checkout's unpublished `hermes-gate` 0.4.0 alias.
+The copied runner remains a compatible check executor;
 it is not a second receipt authority.
 
 The consolidated core Action runs the source selected by its Git ref, with no PyPI
@@ -201,7 +204,9 @@ does not imply upstream adoption or approval.
 
 The repository's [Agent Skill](.agents/skills/hermes-gate/SKILL.md) works in
 compatible Agent Skills hosts. The self-contained [Claude/portable plugin](claude-plugin/)
-and `hermes-gate install-codex` retain their installed hook contracts. Hooks and
+retains its installed hook contract. Codex hooks for the published core come from
+`kwik-e-gate install-codex`; the `hermes-gate install-codex` hook identifiers belong to
+Hermes Gate ([earlier-candidate hooks](https://github.com/hermes-labs-ai/kwik-e-gate/blob/main/docs/MIGRATION.md#optional-codex-hooks-installed-from-the-earlier-candidate)). Hooks and
 legacy Git boundaries can require a separate review receipt: this advanced policy
 is independent of the deterministic run/verify workflow. Installing hooks is an
 explicit user choice; `run` does not install them.
