@@ -205,17 +205,22 @@ does not imply upstream adoption or approval.
 
 The repository's [Agent Skill](.agents/skills/hermes-gate/SKILL.md) works in
 compatible Agent Skills hosts. The self-contained [Claude/portable plugin](claude-plugin/)
-retains its installed hook contract. This checkout provides `hermes-gate` and
-`kwik-gate`. It shares hook identifiers with Hermes Gate. Before replacing a
-local install, inspect every legacy Codex hook command. Only if all point to this
-checkout’s dedicated environment and you can verify its installed source, use
-that environment’s exact `hermes-gate uninstall-codex` launcher to remove them.
-If ownership is mixed or uncertain, leave the hooks and old environment intact.
-Use the published CLI directly until the hook owner resolves them.
-For new installations, the published core offers `kwik-e-gate install-codex`. Hooks and
-legacy Git boundaries can require a separate review receipt: this advanced policy
-is independent of the deterministic run/verify workflow. Installing hooks is an
-explicit user choice; `run` does not install them.
+retains its installed hook contract.
+
+For an existing installation, leave the old environment and Codex hooks intact.
+Use the published `kwik-e-gate` CLI in a separate virtual environment. This
+checkout shares hook identifiers with Hermes Gate. Its uninstaller can report
+PASS while leaving a customized hook active and removing custom instructions
+inside the Hermes Gate block in `~/.codex/AGENTS.md`.
+
+Before migration, the hook owner should preserve `~/.codex/hooks.json`,
+`~/.codex/AGENTS.md` and any corresponding files in a custom Codex home.
+Keep the old environment until the owner has reviewed the changes and verified
+that no active hook still references it.
+
+Hooks and legacy Git boundaries can require a separate review receipt. This
+policy is independent of the deterministic run/verify workflow. Installing hooks
+is an explicit choice. `run` does not install them.
 
 ## What PASS means
 
