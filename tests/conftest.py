@@ -10,6 +10,10 @@ under CI while passing locally. Tests that need a range set it explicitly.
 
 from __future__ import annotations
 
+import shlex
+import sys
+from collections.abc import Callable
+
 import pytest
 
 from hermes_gate.repo_runner import BASE_ENV, RANGE_ENV
@@ -19,3 +23,14 @@ from hermes_gate.repo_runner import BASE_ENV, RANGE_ENV
 def _isolate_gate_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     for variable in (BASE_ENV, RANGE_ENV):
         monkeypatch.delenv(variable, raising=False)
+
+
+@pytest.fixture
+def python_stub() -> Callable[[str], str]:
+    # A kernel shebang cannot quote an interpreter path containing spaces.
+    # Use the running interpreter even in tests that replace PATH.
+    def render(source: str) -> str:
+        command = shlex.join([sys.executable, "-c", source])
+        return f'#!/bin/sh\nexec {command} "$@"\n'
+
+    return render
