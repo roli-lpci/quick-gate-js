@@ -3,6 +3,7 @@ from __future__ import annotations
 import subprocess
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -167,7 +168,9 @@ def test_adapter_requires_complete_checked_path_coverage(tmp_path: Path) -> None
     assert result["reason"].endswith("missing.txt")
 
 
-def test_adapter_resolves_relative_executable_from_repository_root(tmp_path: Path) -> None:
+def test_adapter_resolves_relative_executable_from_repository_root(
+    tmp_path: Path, python_stub: Callable[[str], str]
+) -> None:
     root = tmp_path / "repo"
     tools = root / "tools"
     tools.mkdir(parents=True)
@@ -175,19 +178,20 @@ def test_adapter_resolves_relative_executable_from_repository_root(tmp_path: Pat
     script = tools / "pygate"
     empty_digest, _ = canonical_snapshot_digest(root, [])
     script.write_text(
-        f"#!{sys.executable}\n"
-        "import json,sys\n"
-        "from pathlib import Path\n"
-        "if '--version' in sys.argv:\n"
-        "    print('pygate 0.2.0')\n"
-        "    raise SystemExit(0)\n"
-        "out=Path(sys.argv[sys.argv.index('--output-dir')+1])\n"
-        f"payload={{'schema':'gate-result/v1','status':'pass','snapshot_digest':{empty_digest!r},"
-        "'checked_paths':[],'checks':[{'name':'fixture','status':'pass','argv':[],"
-        "'elapsed_ms':0,'timed_out':False,'output_truncated':False}],"
-        "'findings':[],'command_versions':{},"
-        "'elapsed_ms':0,'output_truncated':False,'errors':[]}\n"
-        "(out/'gate-result.json').write_text(json.dumps(payload), encoding='utf-8')\n",
+        python_stub(
+            "import json,sys\n"
+            "from pathlib import Path\n"
+            "if '--version' in sys.argv:\n"
+            "    print('pygate 0.2.0')\n"
+            "    raise SystemExit(0)\n"
+            "out=Path(sys.argv[sys.argv.index('--output-dir')+1])\n"
+            f"payload={{'schema':'gate-result/v1','status':'pass','snapshot_digest':{empty_digest!r},"
+            "'checked_paths':[],'checks':[{'name':'fixture','status':'pass','argv':[],"
+            "'elapsed_ms':0,'timed_out':False,'output_truncated':False}],"
+            "'findings':[],'command_versions':{},"
+            "'elapsed_ms':0,'output_truncated':False,'errors':[]}\n"
+            "(out/'gate-result.json').write_text(json.dumps(payload), encoding='utf-8')\n"
+        ),
         encoding="utf-8",
     )
     script.chmod(0o755)
