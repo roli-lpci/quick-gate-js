@@ -26,7 +26,7 @@ jobs:
           python-version: '3.12'
       - name: Install project and declared gate tools
         run: python3 -m pip install -e '.[test]'
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: '24'
       - name: Install JavaScript dependencies
