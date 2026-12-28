@@ -3,8 +3,8 @@ from __future__ import annotations
 import json
 import os
 import subprocess
-import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -27,12 +27,12 @@ def test_git_queries_disable_optional_monitor_and_bound_expected_errors(
 
 
 def test_hanging_git_discovery_still_issues_a_failure_receipt(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, python_stub: Callable[[str], str]
 ) -> None:
     tools = tmp_path / "tools"
     tools.mkdir()
     fake_git = tools / "git"
-    fake_git.write_text(f"#!{sys.executable}\nimport time\ntime.sleep(30)\n")
+    fake_git.write_text(python_stub("import time\ntime.sleep(30)\n"))
     fake_git.chmod(0o755)
     monkeypatch.setenv("PATH", str(tools) + os.pathsep + os.environ["PATH"])
     monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))

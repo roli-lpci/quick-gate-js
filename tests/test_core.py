@@ -6,6 +6,7 @@ import runpy
 import subprocess
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -531,10 +532,12 @@ def test_fast_global_budget_is_bounded(repo: Path) -> None:
     assert time.monotonic() - started < 1.5
 
 
-def test_fast_command_version_probe_shares_global_budget(repo: Path) -> None:
+def test_fast_command_version_probe_shares_global_budget(
+    repo: Path, python_stub: Callable[[str], str]
+) -> None:
     tool = repo / "slow-version-tool"
     tool.write_text(
-        f"#!{sys.executable}\nimport sys,time\nif '--version' in sys.argv:\n    time.sleep(2)\n",
+        python_stub("import sys,time\nif '--version' in sys.argv:\n    time.sleep(2)\n"),
         encoding="utf-8",
     )
     tool.chmod(0o755)
@@ -553,11 +556,14 @@ def test_fast_command_version_probe_shares_global_budget(repo: Path) -> None:
     assert time.monotonic() - started < 1
 
 
-def test_relative_check_command_has_accurate_version_receipt(repo: Path) -> None:
+def test_relative_check_command_has_accurate_version_receipt(
+    repo: Path, python_stub: Callable[[str], str]
+) -> None:
     tool = repo / "version-tool"
     tool.write_text(
-        f"#!{sys.executable}\nimport sys\n"
-        "print('version-tool 9.8.7' if '--version' in sys.argv else 'ok')\n",
+        python_stub(
+            "import sys\nprint('version-tool 9.8.7' if '--version' in sys.argv else 'ok')\n"
+        ),
         encoding="utf-8",
     )
     tool.chmod(0o755)
@@ -571,13 +577,13 @@ def test_relative_check_command_has_accurate_version_receipt(repo: Path) -> None
 
 
 def test_relative_path_entry_version_probe_runs_discovered_executable(
-    repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, python_stub: Callable[[str], str]
 ) -> None:
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     tool = bin_dir / "version-tool"
     tool.write_text(
-        f"#!{sys.executable}\nprint('discovered 4.5.6')\n",
+        python_stub("print('discovered 4.5.6')\n"),
         encoding="utf-8",
     )
     tool.chmod(0o755)
