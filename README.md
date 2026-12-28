@@ -35,10 +35,25 @@ Developed by [Hermes Labs](https://hermes-labs.ai).
 Follow the [Kwik-E-Gate quickstart](https://github.com/hermes-labs-ai/kwik-e-gate#quickstart).
 It installs the published `kwik-e-gate==0.4.0` in a virtual environment and
 walks through a disposable demo. To try it on your own project, switch to a
-clean checkout. If the project has no Gate configuration, run `kwik-e-gate init`
-and inspect the generated files. Review `.hermes/gate.toml`, install the tools
-it needs and preview the checks with `kwik-e-gate plan`. Run `kwik-e-gate run`
-and check the receipt with `kwik-e-gate verify`.
+clean checkout.
+
+**For first-time setup**, choose one path. Run `kwik-e-gate init` for native
+checks. For [Python](#optional-python-diagnostics) or
+[JS/TS](#optional-jsts-diagnostics) diagnostics, follow that section instead.
+An enabled adapter replaces native fast and full execution. Keep the native
+profile if you depend on those checks, or run every required check separately.
+
+**For an existing Kwik-E-Gate setup**, do not rerun `init`. A local installation
+manifest normally blocks reinitialization. Another checkout may lack that
+manifest, and `--force` can overwrite your profile, runner and CI workflow.
+Preserve all three files for rollback. To evaluate a switch, generate the
+adapter profile in a disposable repository. Compare its `[adapter]` table and
+`adapter_status` entry under `[gate]` with yours. Review those changes and
+confirm required checks still run before adopting them.
+
+Review `.hermes/gate.toml`, install the tools it needs and preview the checks
+with `kwik-e-gate plan`. Run `kwik-e-gate run` and check the receipt with
+`kwik-e-gate verify`.
 
 Existing Hermes Gate users can keep using `hermes-gate fast` and `hermes-gate full`
 from PyPI `hermes-gate`; choose one tool to manage a repository's `.hermes/gate.toml`.
@@ -48,7 +63,7 @@ from PyPI `hermes-gate`; choose one tool to manage a repository's `.hermes/gate.
 | `kwik-gate plan` | Explain gate selection without executing checks; returns PLANNED, never a checked PASS |
 | `kwik-gate run` | Automatically select applicable fast checks or escalate broader changes to full; issue a receipt |
 | `kwik-gate run --mode fast` | Explicit fast checks; cached only with a matching input/contract identity |
-| `kwik-gate run --mode full` | Every declared full stage, including file-driven checks on clean CI checkouts |
+| `kwik-gate run --mode full` | Runs the enabled adapter’s full checks, or every declared full stage for a native profile |
 | `kwik-gate run --output /external/path/receipt.json` | Run plus an exported copy of the receipt |
 | `kwik-gate verify` | Read-only verification of the latest run receipt, fast or full |
 | `kwik-gate verify --kind full` | Verify the current full receipt |
@@ -116,7 +131,7 @@ timeout_seconds = 180.0
 ```
 
 Use argv arrays, not shell strings. `{files}` expands to the selected paths for
-file-aware tools. Fast stages run only when their globs match; full stages receive
+file-aware tools. In a native profile, fast stages run only when their globs match. Full stages receive
 all included repository inputs. Missing or wholly skipped checks never establish a
 checked PASS. The fast command budget defaults to eight seconds; hashing inputs
 and recording executable identities add overhead proportional to input size.
@@ -131,6 +146,7 @@ For normalized Ruff/Pyright/pytest findings, use
 
 ```bash
 python -m pip install pygate-ci==0.3.2 ruff pyright pytest pytest-json-report
+# First setup only
 kwik-gate init --adapter pygate
 ```
 
@@ -147,20 +163,26 @@ existing [Quick Gate adapter](https://github.com/hermes-labs-ai/quick-gate-js):
 ```bash
 # Explicitly install the adapter in the target project's dependencies.
 npm install --save-dev --save-exact quick-gate@0.4.0
+# First setup only
 kwik-gate init --adapter quick-gate
 ```
 
-The generated adapter argv is `npx --no-install quick-gate`: run never downloads
-it. Review `quick-gate.config.json` and disable inapplicable gates explicitly.
-Legacy Quick Gate quick mode includes Lighthouse; for a library or fast local
-loop, set `gates.lighthouse` to `false`. Its `gate-result/v1` diagnostics are
-validated by the core before issuing a completion receipt. npm users can still
-use its standalone CLI/API without installing Python.
+The generated profile uses `npx --no-install quick-gate`. Check the project’s
+lint and typecheck commands before running it. Full mode also expects a build
+command by default. Both modes include Lighthouse by default. For a library
+without web pages, set `gates.lighthouse` to `false` in `quick-gate.config.json`.
+
+**Run your required test suite separately.** With this adapter, even a verified
+full receipt can pass while `npm test` fails. The adapter evaluates lint,
+typecheck, build and Lighthouse according to its configuration. It does not
+automatically run the native profile’s test step. Keep any required test job
+in CI. The core validates `gate-result/v1` diagnostics before issuing a receipt.
+The standalone Quick Gate CLI and API remain available without Python.
 
 ## CI and coding agents
 
-Generated CI runs the same `kwik-gate run --mode full` command and preserves the
-receipt as an artifact even when checks fail. Generate CI with the published
+Generated CI requests full mode through the pinned core Action and uploads the
+receipt when one is available, including after failed checks. Generate CI with the published
 `kwik-e-gate` package, not this checkout's unpublished `hermes-gate` 0.4.0 alias.
 The copied runner remains a compatible check executor;
 it is not a second receipt authority.

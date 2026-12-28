@@ -291,7 +291,7 @@ def test_pretool_denies_symlink_loop_in_cwd(tmp_path: Path) -> None:
 
 def test_pretool_validates_repository_selected_by_git_c(tmp_path: Path, monkeypatch) -> None:
     outer = repo(tmp_path)
-    selected = tmp_path / "selected"
+    selected = tmp_path / "selected path"
     selected.mkdir()
     git(selected, "init", "-q")
     captured: dict[str, object] = {}
@@ -305,7 +305,7 @@ def test_pretool_validates_repository_selected_by_git_c(tmp_path: Path, monkeypa
         {
             "cwd": str(outer),
             "tool_name": "Bash",
-            "tool_input": {"command": f"git -C {selected} commit -m x"},
+            "tool_input": {"command": f"git -C {shlex.quote(str(selected))} commit -m x"},
         }
     )
     assert output == {}

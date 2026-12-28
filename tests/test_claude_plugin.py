@@ -137,13 +137,21 @@ def test_plugin_pre_tool_use_hook_ignores_non_bash_tools_without_a_pip_install(t
 
 
 @pytest.mark.parametrize("delay", [30.0, 0.9])
-def test_plugin_stalled_git_returns_denial_before_its_actual_host_timeout(tmp_path, monkeypatch, delay):
+def test_plugin_stalled_git_returns_denial_before_its_actual_host_timeout(
+    tmp_path, monkeypatch, delay, python_stub,
+):
     fake_bin = tmp_path / "bin"
     fake_bin.mkdir()
     fake_git = fake_bin / "git"
+    started = tmp_path / "git started"
     fake_git.write_text(
-        f"#!{sys.executable}\nimport sys, time\ntime.sleep({delay})\n"
-        f"print({str(tmp_path)!r} + ('/.git' if '--absolute-git-dir' in sys.argv else ''))\n"
+        python_stub(
+            "import sys, time\n"
+            "from pathlib import Path\n"
+            f"Path({str(started)!r}).touch()\n"
+            f"time.sleep({delay})\n"
+            f"print({str(tmp_path)!r} + ('/.git' if '--absolute-git-dir' in sys.argv else ''))\n"
+        )
     )
     fake_git.chmod(0o755)
     monkeypatch.setenv("PATH", str(fake_bin) + os.pathsep + os.environ["PATH"])
@@ -159,6 +167,7 @@ def test_plugin_stalled_git_returns_denial_before_its_actual_host_timeout(tmp_pa
         cwd=tmp_path, timeout=hook["timeout"], check=False,
     )
     assert proc.returncode == 0, proc.stderr
+    assert started.exists(), "the simulated Git process never started"
     output = json.loads(proc.stdout)
     assert output["hookSpecificOutput"]["permissionDecision"] == "deny"
 
