@@ -20,6 +20,7 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased] — 0.4.0 candidate
 
+- Update the Python core publishing workflow to pin pypa/gh-action-pypi-publish v1.14.3.
 - Run the Python test helpers correctly when the interpreter or checkout path contains spaces.
 - Define this package as the optional JS/TS adapter and standalone compatibility surface for KWIK-E-GATE.
 - Make repair deterministic by default; `--model-assisted` or API `deterministicOnly: false` explicitly opts into Ollama.
