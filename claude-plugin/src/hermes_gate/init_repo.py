@@ -17,7 +17,7 @@ from .gitstate import ContentReadError, git_dir, repo_identity, snapshot
 ACTION_VERSIONS = {
     "checkout": "3d3c42e5aac5ba805825da76410c181273ba90b1",
     "setup-python": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
-    "setup-node": "820762786026740c76f36085b0efc47a31fe5020",
+    "setup-node": "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
     "upload-artifact": "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
 }
 INTEGRATION_FILES = frozenset({

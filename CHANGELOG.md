@@ -20,6 +20,7 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased] — 0.4.0 candidate
 
+- Update `actions/setup-node` to 7.2.0 in the repository workflows and the generated quality workflow for Node.js projects.
 - Update `actions/setup-python` to 7.1.0 in the repository workflows and the generated quality workflow.
 - Update the Python core publishing workflow to pin pypa/gh-action-pypi-publish v1.14.3.
 - Run the Python test helpers correctly when the interpreter or checkout path contains spaces.
